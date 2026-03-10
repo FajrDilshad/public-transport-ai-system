@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Public Transport AI System</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Auth Screen -->
+    <div id="auth-screen" class="screen active">
+      <div class="auth-container">
+        <h1>🚍 Public Transport AI</h1>
+        <p class="tagline">Smart Navigation • Real-time Tracking • AI Assistant</p>
+        
+        <div class="auth-tabs">
+          <button class="tab-btn active" data-tab="login">Login</button>
+          <button class="tab-btn" data-tab="register">Register</button>
+        </div>
+        
+        <form id="login-form" class="auth-form active">
+          <input type="text" id="login-username" placeholder="Username" required>
+          <input type="password" id="login-password" placeholder="Password" required>
+          <button type="submit" class="btn-primary">Login</button>
+          <p class="demo-hint">Demo: username: <code>demo_user</code> password: <code>demo123</code></p>
+        </form>
+        
+        <form id="register-form" class="auth-form">
+          <input type="text" id="reg-username" placeholder="Username" required>
+          <input type="email" id="reg-email" placeholder="Email" required>
+          <input type="password" id="reg-password" placeholder="Password" required>
+          <button type="submit" class="btn-primary">Register</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Main App Screen -->
+    <div id="main-screen" class="screen">
+      <nav class="navbar">
+        <div class="nav-brand">🚍 Transport AI</div>
+        <div class="nav-menu">
+          <button class="nav-btn active" data-view="map">🗺️ Map</button>
+          <button class="nav-btn" data-view="routes">🛣️ Routes</button>
+          <button class="nav-btn" data-view="chatbot">🤖 NEXUS AI</button>
+          <button class="nav-btn" data-view="carbon">🌱 Carbon</button>
+          <button class="nav-btn" data-view="emergency">🚨 SOS</button>
+          <button class="nav-btn" data-view="settings">⚙️ Settings</button>
+          <button class="nav-btn" data-view="admin">👨‍💼 Admin</button>
+          <button id="logout-btn" class="btn-logout">Logout</button>
+        </div>
+      </nav>
+
+      <div class="content">
+        <!-- Map View -->
+        <div id="map-view" class="view active">
+          <div id="map"></div>
+          <div class="map-controls">
+            <button id="refresh-vehicles" class="btn-control">🔄 Refresh</button>
+            <div class="vehicle-count">Vehicles: <span id="vehicle-count">0</span></div>
+          </div>
+        </div>
+
+        <!-- Routes View -->
+        <div id="routes-view" class="view">
+          <div class="routes-container">
+            <h2>Smart Route Planning</h2>
+            <div class="route-planner">
+              <input type="text" id="start-point" placeholder="Starting point (e.g., Saddar)">
+              <input type="text" id="end-point" placeholder="Destination (e.g., Airport)">
+              
+              <div class="filter-options">
+                <label>
+                  <input type="checkbox" id="safety-filter" checked>
+                  High safety routes only (4.0+)
+                </label>
+                <label>
+                  <input type="checkbox" id="women-safe-mode">
+                  🛡️ Women-Safe Mode (Monitored routes only)
+                </label>
+                <label>
+                  <input type="radio" name="preference" value="fastest" checked>
+                  ⚡ Fastest Route
+                </label>
+                <label>
+                  <input type="radio" name="preference" value="cheapest">
+                  💰 Cheapest Route
+                </label>
+                <label>
+                  <input type="radio" name="preference" value="balanced">
+                  ⚖️ Balanced
+                </label>
+              </div>
+              
+              <button id="plan-route-btn" class="btn-primary">Find Routes</button>
+            </div>
+            
+            <div id="crowd-info" class="info-box">
+              <h3>📊 Current Crowd Levels</h3>
+              <div id="crowd-levels"></div>
+            </div>
+            
+            <div id="routes-list"></div>
+          </div>
+        </div>
+
+        <!-- Chatbot View -->
+        <div id="chatbot-view" class="view">
+          <div class="chatbot-container">
+            <h2>🤖 NEXUS AI Assistant</h2>
+            <div id="chat-messages"></div>
+            <div class="chat-input">
+              <input type="text" id="chat-input" placeholder="Ask me anything...">
+              <button id="send-chat" class="btn-primary">Send</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Carbon Tracker View -->
+        <div id="carbon-view" class="view">
+          <div class="carbon-container">
+            <h2>🌱 Carbon Impact Tracker</h2>
+            <div id="carbon-stats" class="stats-grid"></div>
+            <button id="log-trip-btn" class="btn-primary">Log New Trip</button>
+          </div>
+        </div>
+
+        <!-- Emergency View -->
+        <div id="emergency-view" class="view">
+          <div class="emergency-container">
+            <h2>🚨 Emergency SOS</h2>
+            <p class="warning">⚠️ Use only in real emergencies | Sirf emergency mein istemal karein</p>
+            <select id="alert-type">
+              <option value="medical">Medical Emergency</option>
+              <option value="safety">Safety Concern</option>
+              <option value="accident">Accident</option>
+              <option value="harassment">Harassment</option>
+              <option value="theft">Theft</option>
+            </select>
+            <textarea id="alert-description" placeholder="Describe the situation... (Optional)"></textarea>
+            <button id="send-sos" class="btn-danger">Send SOS Alert</button>
+            <div class="emergency-contacts">
+              <h3>Emergency Numbers</h3>
+              <p>🚓 Police: 15</p>
+              <p>🚑 Rescue: 1122</p>
+              <p>🔥 Fire: 16</p>
+            </div>
+            <div id="alerts-history"></div>
+          </div>
+        </div>
+
+        <!-- Settings View -->
+        <div id="settings-view" class="view">
+          <div class="settings-container">
+            <h2>⚙️ Settings & Preferences</h2>
+            
+            <div class="settings-section">
+              <h3>🛡️ Safety Settings</h3>
+              <label class="switch-label">
+                <input type="checkbox" id="women-safe-toggle">
+                <span>Enable Women-Safe Mode</span>
+              </label>
+              <p class="hint">Shows only monitored routes with high safety ratings</p>
+              
+              <label>Emergency Contact Number:</label>
+              <input type="tel" id="emergency-contact" placeholder="+92 300 1234567">
+            </div>
+            
+            <div class="settings-section">
+              <h3>🔔 Notifications</h3>
+              <label class="switch-label">
+                <input type="checkbox" id="notifications-toggle" checked>
+                <span>Enable Push Notifications</span>
+              </label>
+            </div>
+            
+            <div class="settings-section">
+              <h3>🌐 Language / زبان</h3>
+              <select id="language-select">
+                <option value="en">English</option>
+                <option value="ur">اردو (Urdu)</option>
+              </select>
+            </div>
+            
+            <div class="settings-section">
+              <h3>📱 Offline Mode</h3>
+              <button id="save-offline-btn" class="btn-secondary">Save Routes for Offline</button>
+              <p class="hint">Save your favorite routes to access without internet</p>
+            </div>
+            
+            <div class="settings-section">
+              <h3>⭐ Favorite Routes</h3>
+              <div id="favorite-routes-list"></div>
+            </div>
+            
+            <button id="save-settings-btn" class="btn-primary">Save Settings</button>
+          </div>
+        </div>
+
+        <!-- Admin Dashboard View -->
+        <div id="admin-view" class="view">
+          <div class="admin-container">
+            <h2>👨‍💼 Admin Dashboard</h2>
+            
+            <div id="admin-stats" class="stats-grid"></div>
+            
+            <div class="admin-tabs">
+              <button class="admin-tab-btn active" data-tab="vehicles">Vehicles</button>
+              <button class="admin-tab-btn" data-tab="routes-mgmt">Routes</button>
+              <button class="admin-tab-btn" data-tab="alerts-mgmt">Alerts</button>
+              <button class="admin-tab-btn" data-tab="analytics">Analytics</button>
+              <button class="admin-tab-btn" data-tab="heatmap">Heatmap</button>
+            </div>
+            
+            <div id="admin-content"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+  <script src="app-enhanced.js"></script>
+</body>
+</html>

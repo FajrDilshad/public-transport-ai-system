@@ -1,0 +1,20 @@
+{
+  "name": "public-transport-ai-system",
+  "version": "1.0.0",
+  "description": "Public Transport Navigation & Alert System with AI Integration",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "seed": "node database/seed.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "sql.js": "^1.10.3",
+    "dotenv": "^16.3.1",
+    "express-session": "^1.17.3",
+    "bcryptjs": "^2.4.3",
+    "axios": "^1.6.2"
+  }
+}
